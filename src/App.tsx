@@ -1,8 +1,13 @@
+import { Route, Routes } from 'react-router-dom'
+import DetailPage from './pages/DetailPage'
+import ListPage from './pages/ListPage'
+
 function App() {
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold text-brand">Music Playlist</h1>
-    </div>
+    <Routes>
+      <Route path="/" element={<ListPage />} />
+      <Route path="/item/:id" element={<DetailPage />} />
+    </Routes>
   )
 }
 
