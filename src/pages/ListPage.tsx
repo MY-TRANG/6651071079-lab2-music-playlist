@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { searchTracks } from '../api'
 import type { Track } from '../types'
 import { formatCurrency } from '../utils'
+import { useLanguage } from '../LanguageContext'
 
 function validPrice(t: Track): number | undefined {
     return t.trackPrice !== undefined && t.trackPrice >= 0 ? t.trackPrice : undefined
@@ -21,6 +22,7 @@ function ListPage() {
     const [fromDate, setFromDate] = useState('')
     const [toDate, setToDate] = useState('')
     const { selected, isSelected, toggle } = useCompare()
+    const { t } = useLanguage()
 
     useEffect(() => {
         const controller = new AbortController()
@@ -31,7 +33,7 @@ function ListPage() {
             })
             .catch((e: unknown) => {
                 if (e instanceof DOMException && e.name === 'AbortError') return
-                setError('Có lỗi khi tải danh sách bài hát')
+                setError('load')
                 setLoading(false)
             })
         return () => controller.abort()
@@ -59,20 +61,20 @@ function ListPage() {
         setToDate('')
     }
 
-    if (loading) return <p className="p-8">Đang tải...</p>
-    if (error) return <p className="p-8 text-red-700">{error}</p>
+    if (loading) return <p className="p-8">{t('loading')}</p>
+    if (error) return <p className="p-8 text-red-700">{t('loadError')}</p>
 
     return (
         <main className="mx-auto max-w-7xl p-4">
-            <h1 className="mb-4 text-3xl font-bold text-brand">Music Playlist</h1>
+            <h1 className="mb-4 text-3xl font-bold text-brand">{t('appTitle')}</h1>
 
             <section
-                aria-label="Bộ lọc"
+                aria-label={t('filters')}
                 className="mb-4 grid grid-cols-1 gap-3 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-5"
             >
                 <div>
                     <label htmlFor="minPrice" className="block text-sm font-medium">
-                        Giá từ
+                        {t('priceFrom')}
                     </label>
                     <input
                         id="minPrice"
@@ -86,7 +88,7 @@ function ListPage() {
                 </div>
                 <div>
                     <label htmlFor="maxPrice" className="block text-sm font-medium">
-                        Giá đến
+                        {t('priceTo')}
                     </label>
                     <input
                         id="maxPrice"
@@ -100,7 +102,7 @@ function ListPage() {
                 </div>
                 <div>
                     <label htmlFor="fromDate" className="block text-sm font-medium">
-                        Phát hành từ ngày
+                        {t('dateFrom')}
                     </label>
                     <input
                         id="fromDate"
@@ -112,7 +114,7 @@ function ListPage() {
                 </div>
                 <div>
                     <label htmlFor="toDate" className="block text-sm font-medium">
-                        Đến ngày
+                        {t('dateTo')}
                     </label>
                     <input
                         id="toDate"
@@ -128,26 +130,26 @@ function ListPage() {
                         onClick={resetFilters}
                         className="w-full rounded bg-brand-dark px-3 py-1.5 font-medium text-white"
                     >
-                        Xóa bộ lọc
+                        {t('clearFilters')}
                     </button>
                 </div>
             </section>
 
             <p className="mb-3 text-sm" aria-live="polite">
-                Đã chọn so sánh: {selected.length}/{MAX_COMPARE}{' '}
+                {t('compareChecked')}: {selected.length}/{MAX_COMPARE}{' '}
                 {selected.length >= 2 && (
                     <Link to="/compare" className="font-medium text-brand-dark underline">
-                        Xem so sánh
+                        {t('viewCompare')}
                     </Link>
                 )}
             </p>
 
             <p className="mb-3 text-sm text-gray-700" aria-live="polite">
-                Hiển thị {filtered.length} / {tracks.length} bài hát
+                {t('showing')} {filtered.length} / {tracks.length} {t('songs')}
             </p>
 
             {filtered.length === 0 ? (
-                <p>Không có bài hát nào phù hợp với bộ lọc.</p>
+                <p>{t('noResults')}</p>
             ) : (
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {filtered.map((t) => {
@@ -174,7 +176,7 @@ function ListPage() {
                                         disabled={!isSelected(t.trackId) && selected.length >= MAX_COMPARE}
                                         onChange={() => toggle(t)}
                                     />
-                                    So sánh
+                                    {t('compare')}
                                 </label>
                             </li>
                         )
