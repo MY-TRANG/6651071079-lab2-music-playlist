@@ -1,3 +1,4 @@
+import { MAX_COMPARE, useCompare } from '../CompareContext'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { searchTracks } from '../api'
@@ -19,6 +20,7 @@ function ListPage() {
     const [maxPrice, setMaxPrice] = useState('')
     const [fromDate, setFromDate] = useState('')
     const [toDate, setToDate] = useState('')
+    const { selected, isSelected, toggle } = useCompare()
 
     useEffect(() => {
         const controller = new AbortController()
@@ -131,6 +133,15 @@ function ListPage() {
                 </div>
             </section>
 
+            <p className="mb-3 text-sm" aria-live="polite">
+                Đã chọn so sánh: {selected.length}/{MAX_COMPARE}{' '}
+                {selected.length >= 2 && (
+                    <Link to="/compare" className="font-medium text-brand-dark underline">
+                        Xem so sánh
+                    </Link>
+                )}
+            </p>
+
             <p className="mb-3 text-sm text-gray-700" aria-live="polite">
                 Hiển thị {filtered.length} / {tracks.length} bài hát
             </p>
@@ -156,6 +167,15 @@ function ListPage() {
                                         {price !== undefined && ` · ${formatCurrency(price, t.currency ?? 'USD')}`}
                                     </p>
                                 </Link>
+                                <label className="mt-2 flex items-center gap-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        checked={isSelected(t.trackId)}
+                                        disabled={!isSelected(t.trackId) && selected.length >= MAX_COMPARE}
+                                        onChange={() => toggle(t)}
+                                    />
+                                    So sánh
+                                </label>
                             </li>
                         )
                     })}
