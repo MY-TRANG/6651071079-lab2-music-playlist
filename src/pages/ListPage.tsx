@@ -22,7 +22,7 @@ function ListPage() {
     const [fromDate, setFromDate] = useState('')
     const [toDate, setToDate] = useState('')
     const { selected, isSelected, toggle } = useCompare()
-    const { t } = useLanguage()
+    const { t, lang } = useLanguage()
 
     useEffect(() => {
         const controller = new AbortController()
@@ -40,14 +40,14 @@ function ListPage() {
     }, [])
 
     const filtered = useMemo(() => {
-        return tracks.filter((t) => {
+        return tracks.filter((track) => {
             if (minPrice !== '' || maxPrice !== '') {
-                const price = validPrice(t)
+                const price = validPrice(track)
                 if (price === undefined) return false
                 if (minPrice !== '' && price < Number(minPrice)) return false
                 if (maxPrice !== '' && price > Number(maxPrice)) return false
             }
-            const time = new Date(t.releaseDate).getTime()
+            const time = new Date(track.releaseDate).getTime()
             if (fromDate !== '' && time < new Date(`${fromDate}T00:00:00`).getTime()) return false
             if (toDate !== '' && time > new Date(`${toDate}T23:59:59`).getTime()) return false
             return true
@@ -152,29 +152,29 @@ function ListPage() {
                 <p>{t('noResults')}</p>
             ) : (
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {filtered.map((t) => {
-                        const price = validPrice(t)
+                    {filtered.map((track) => {
+                        const price = validPrice(track)
                         return (
-                            <li key={t.trackId} className="rounded-lg border p-3">
-                                <Link to={`/item/${t.trackId}`} className="block">
+                            <li key={track.trackId} className="rounded-lg border p-3">
+                                <Link to={`/item/${track.trackId}`} className="block">
                                     <img
-                                        src={t.artworkUrl100}
-                                        alt={`Ảnh bìa bài hát ${t.trackName} của ${t.artistName}`}
+                                        src={track.artworkUrl100}
+                                        alt={`${track.trackName} - ${track.artistName}`}
                                         className="mb-2 h-24 w-24 rounded"
                                     />
-                                    <p className="font-semibold">{t.trackName}</p>
-                                    <p className="text-sm text-gray-700">{t.artistName}</p>
+                                    <p className="font-semibold">{track.trackName}</p>
+                                    <p className="text-sm text-gray-700">{track.artistName}</p>
                                     <p className="text-sm text-gray-700">
-                                        {new Date(t.releaseDate).toLocaleDateString('vi-VN')}
-                                        {price !== undefined && ` · ${formatCurrency(price, t.currency ?? 'USD')}`}
+                                        {new Date(track.releaseDate).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US')}
+                                        {price !== undefined && ` · ${formatCurrency(price, track.currency ?? 'USD')}`}
                                     </p>
                                 </Link>
                                 <label className="mt-2 flex items-center gap-2 text-sm">
                                     <input
                                         type="checkbox"
-                                        checked={isSelected(t.trackId)}
-                                        disabled={!isSelected(t.trackId) && selected.length >= MAX_COMPARE}
-                                        onChange={() => toggle(t)}
+                                        checked={isSelected(track.trackId)}
+                                        disabled={!isSelected(track.trackId) && selected.length >= MAX_COMPARE}
+                                        onChange={() => toggle(track)}
                                     />
                                     {t('compare')}
                                 </label>
